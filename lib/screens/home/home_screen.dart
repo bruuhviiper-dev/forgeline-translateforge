@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../core/billing/purchase_service.dart';
 import '../../core/common/app_state.dart';
 import '../../core/theme/app_colors.dart';
+import '../../data/translation_db.dart';
+import '../../data/translation_record.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -49,11 +52,15 @@ class _HomeScreenState extends State<HomeScreen> {
 
     // Placeholder — real ML Kit call goes in Phase 3
     await Future.delayed(const Duration(milliseconds: 400));
-    setState(() {
-      _result = '[Translation coming in Phase 3 — ML Kit integration]';
-      _translating = false;
-    });
+    const translated = '[Translation coming in Phase 3 — ML Kit integration]';
+    setState(() { _result = translated; _translating = false; });
+
     await appState.incrementOps();
+    await TranslationDb.insert(TranslationRecord(
+      sourceText: text, resultText: translated,
+      sourceLang: _sourceLang, targetLang: _targetLang,
+      createdAt: DateTime.now(),
+    ));
   }
 
   void _swap() => setState(() {
@@ -167,7 +174,10 @@ class _HomeScreenState extends State<HomeScreen> {
                                 icon: const Icon(Icons.copy_rounded, size: 18),
                                 color: AppColors.forgePurple,
                                 onPressed: () {
-                                  // clipboard handled in Phase 4
+                                  Clipboard.setData(ClipboardData(text: _result));
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(content: Text('Copied'), duration: Duration(seconds: 2)),
+                                  );
                                 },
                               ),
                             ),
