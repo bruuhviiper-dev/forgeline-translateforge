@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:go_router/go_router.dart';
 import 'core/common/app_state.dart';
 import 'core/billing/purchase_service.dart';
+import 'core/notifications/notification_service.dart';
 import 'core/theme/app_theme.dart';
 import 'navigation/app_router.dart';
 
@@ -10,6 +11,7 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final appState = AppState();
   await appState.init();
+  await NotificationService.init();
   runApp(TranslateForgeApp(appState: appState));
 }
 

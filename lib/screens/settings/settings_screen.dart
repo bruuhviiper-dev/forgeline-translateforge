@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../core/common/app_state.dart';
 import '../../core/billing/purchase_service.dart';
+import '../../core/notifications/notification_service.dart';
 import '../../core/theme/app_colors.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -56,6 +57,25 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ),
             ]),
+
+          _SectionHeader(title: 'Notifications'),
+          _SectionCard(children: [
+            SwitchListTile(
+              secondary: const Icon(Icons.notifications_rounded),
+              title: Text('Daily reminder', style: GoogleFonts.inter(fontWeight: FontWeight.w500)),
+              subtitle: Text('Get a nudge every day at 9 AM', style: GoogleFonts.inter(fontSize: 12)),
+              value: appState.notificationsEnabled,
+              activeThumbColor: AppColors.forgePurple,
+              onChanged: (v) async {
+                await appState.setNotificationsEnabled(v);
+                if (v) {
+                  await NotificationService.scheduleDailyReminder();
+                } else {
+                  await NotificationService.cancelAll();
+                }
+              },
+            ),
+          ]),
 
           _SectionHeader(title: 'Display'),
           _SectionCard(children: [

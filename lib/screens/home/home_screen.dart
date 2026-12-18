@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../core/billing/purchase_service.dart';
@@ -186,18 +187,25 @@ class _HomeScreenState extends State<HomeScreen> {
                                 style: GoogleFonts.inter(fontSize: 12, color: AppColors.forgePurpleDark, fontWeight: FontWeight.w500)),
                             const SizedBox(height: 6),
                             SelectableText(_result, style: GoogleFonts.inter(fontSize: 16, color: AppColors.ink)),
-                            Align(
-                              alignment: Alignment.centerRight,
-                              child: IconButton(
-                                icon: const Icon(Icons.copy_rounded, size: 18),
-                                color: AppColors.forgePurple,
-                                onPressed: () {
-                                  Clipboard.setData(ClipboardData(text: _result));
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(content: Text('Copied'), duration: Duration(seconds: 2)),
-                                  );
-                                },
-                              ),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              children: [
+                                IconButton(
+                                  icon: const Icon(Icons.copy_rounded, size: 18),
+                                  color: AppColors.forgePurple,
+                                  onPressed: () {
+                                    Clipboard.setData(ClipboardData(text: _result));
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(content: Text('Copied'), duration: Duration(seconds: 2)),
+                                    );
+                                  },
+                                ),
+                                IconButton(
+                                  icon: const Icon(Icons.share_rounded, size: 18),
+                                  color: AppColors.forgePurple,
+                                  onPressed: () => Share.share(_result),
+                                ),
+                              ],
                             ),
                           ],
                         ),
