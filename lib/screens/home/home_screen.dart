@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../core/billing/purchase_service.dart';
 import '../../core/common/app_state.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/translation/translator_service.dart';
 import '../../data/translation_db.dart';
 import '../../data/translation_record.dart';
 
@@ -50,11 +51,28 @@ class _HomeScreenState extends State<HomeScreen> {
 
     setState(() { _translating = true; _result = ''; });
 
-    // Placeholder — real ML Kit call goes in Phase 3
-    await Future.delayed(const Duration(milliseconds: 400));
-    const translated = '[Translation coming in Phase 3 — ML Kit integration]';
-    setState(() { _result = translated; _translating = false; });
+    String translated;
+    try {
+      translated = await TranslatorService.translate(text, _sourceLang, _targetLang);
+    } on UnsupportedLanguageException {
+      if (mounted) {
+        setState(() => _translating = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Language not supported yet.')),
+        );
+      }
+      return;
+    } catch (e) {
+      // Model not downloaded — offer to download
+      if (mounted) {
+        setState(() => _translating = false);
+        _showDownloadDialog(_targetLang);
+      }
+      return;
+    }
 
+    if (!mounted) return;
+    setState(() { _result = translated; _translating = false; });
     await appState.incrementOps();
     await TranslationDb.insert(TranslationRecord(
       sourceText: text, resultText: translated,
@@ -193,6 +211,47 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
       ),
     );
+  }
+
+  Future<void> _showDownloadDialog(String langCode) async {
+    final name = _langNames[langCode] ?? langCode;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (_) => AlertDialog(
+        title: const Text('Download language pack'),
+        content: Text(
+            'The $name language pack (~25 MB) is not downloaded yet. Download now to translate offline?'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Cancel')),
+          FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Download')),
+        ],
+      ),
+    );
+    if (ok == true && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Downloading $name…'), duration: const Duration(seconds: 60)),
+      );
+      try {
+        await TranslatorService.downloadModel(langCode);
+        if (mounted) {
+          ScaffoldMessenger.of(context).hideCurrentSnackBar();
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('$name downloaded — tap Translate again.')),
+          );
+        }
+      } catch (_) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).hideCurrentSnackBar();
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Download failed. Check your connection.')),
+          );
+        }
+      }
+    }
   }
 
   Future<void> _pickLang({required bool isSource}) async {
