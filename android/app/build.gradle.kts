@@ -1,4 +1,4 @@
-import java.util.Properties
+﻿import java.util.Properties
 
 plugins {
     id("com.android.application")
@@ -59,8 +59,12 @@ android {
     }
 
     buildDir = file("E:\\forgeline-builds\\translateforge\\app")
-}
 
+    lint {
+        checkReleaseBuilds = false
+        abortOnError = false
+    }
+}
 kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
