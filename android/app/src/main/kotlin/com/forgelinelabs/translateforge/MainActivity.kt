@@ -1,4 +1,4 @@
-package com.forgelinelabs.forgeline_translateforge
+﻿package com.forgelinelabs.translateforge
 
 import io.flutter.embedding.android.FlutterActivity
 
