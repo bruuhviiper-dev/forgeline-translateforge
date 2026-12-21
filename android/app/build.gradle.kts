@@ -58,8 +58,6 @@ android {
         jniLibs { useLegacyPackaging = false }
     }
 
-    buildDir = file("E:\\forgeline-builds\\translateforge\\app")
-
     lint {
         checkReleaseBuilds = false
         abortOnError = false
