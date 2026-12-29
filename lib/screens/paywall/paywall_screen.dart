@@ -126,6 +126,27 @@ class _PaywallScreenState extends State<PaywallScreen> {
 
                 const SizedBox(height: 16),
 
+                if (_selectedId != null && _isAnchor(_selectedId!) && selectedProduct != null) ...[
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                    margin: const EdgeInsets.only(bottom: 12),
+                    decoration: BoxDecoration(
+                      color: AppColors.forgePurple.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: AppColors.forgePurple.withValues(alpha: 0.4)),
+                    ),
+                    child: Text(
+                      '7-day free trial, then ${selectedProduct.price}/year. Cancel anytime in Google Play before the trial ends.',
+                      style: GoogleFonts.inter(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.forgePurple),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ],
+
                 // CTA button
                 FilledButton(
                   onPressed: selectedProduct == null
