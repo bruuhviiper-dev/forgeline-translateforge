@@ -14,7 +14,7 @@ if (keyPropertiesFile.exists()) {
 android {
     namespace = "com.forgelinelabs.translateforge"
     compileSdk = 36
-    ndkVersion = flutter.ndkVersion
+    ndkVersion = "27.0.12077973"
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
