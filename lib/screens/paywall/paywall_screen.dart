@@ -137,7 +137,10 @@ class _PaywallScreenState extends State<PaywallScreen> {
                       border: Border.all(color: AppColors.forgePurple.withValues(alpha: 0.4)),
                     ),
                     child: Text(
-                      '7-day free trial, then ${selectedProduct.price}/year. Cancel anytime in Google Play before the trial ends.',
+                      '7-day free trial, then ${selectedProduct.price}/year. '
+                      'The subscription auto-renews at ${selectedProduct.price}/year '
+                      'unless cancelled at least 24h before the renewal date. '
+                      'Cancel anytime in Google Play before the trial ends to avoid charges.',
                       style: GoogleFonts.inter(
                           fontSize: 12,
                           fontWeight: FontWeight.w500,
